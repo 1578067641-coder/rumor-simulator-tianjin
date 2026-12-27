@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffda52">
+<title>谣言模拟器 · 你能守住真相吗？</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#142746;--paper:#fffcf0;--red:#f94336;--sky:#0d67b5;--yellow:#ffdc48;--line:3px solid var(--ink);color:var(--ink);background:#ffdc48;font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;font-synthesis:weight}
+body,h1,h2,p,h3,figure{margin:0}
+body{overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:none;border:0;padding:0;font-weight:800;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.04);transform:translateY(-2px)}
+button:active{transform:translateY(3px);filter:brightness(.95)}
+button:focus-visible{outline:4px solid #0097f5;outline-offset:4px}
+svg{display:block;width:100%;pointer-events:none}
+.icon{width:1.28em;height:1.28em;flex:none;stroke:currentColor;stroke-width:2.25}
+.row,.tools,.brand,.action,.pill,.round,.tag,.cta,.back,.choice,.mark{display:flex;align-items:center;justify-content:center;gap:9px}
+#app{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(ellipse at 55% 44%,#fff5bd,#ffdf59 60%,#ffc439)}
+#app:before,#app:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-4}
+#app:before{background:repeating-conic-gradient(from 10deg at 62% 48%,#fff8cd50 0deg 9deg,transparent 9deg 19deg);mask-image:radial-gradient(ellipse at 62% 48%,#0000 1%,black 70%)}
+#app:after{background-image:radial-gradient(#de7918 20%,transparent 22%);background-size:8px 8px;opacity:.34;mask-image:radial-gradient(ellipse 62% 60%,transparent 45%,#000)}
+.top{display:flex;align-items:center;justify-content:space-between;margin:0 auto;width:min(93%,1510px);height:clamp(70px,11vh,108px);position:relative;z-index:2}
+.brand{font-size:clamp(18px,1.6vw,26px);letter-spacing:.035em;font-weight:1000;gap:7px;transform:skew(-5deg)}
+.brand svg{width:1.95em}
+.tools{gap:14px}
+.round{width:44px;height:44px;border:var(--line);box-shadow:0 3px var(--ink);background:var(--paper);border-radius:50%;font-size:18px}
+.river{z-index:-1;position:absolute;bottom:0;left:0;right:0;height:0;background:#55caed}
+.city{position:absolute;bottom:-1px;width:100%}
+.stage{position:relative;display:flex;align-items:center;flex:1;width:min(94vw, 1540px, 170vh);margin:-3vh auto 12vh;min-height:430px}
+.copy{width:55%;z-index:1;text-align:center;position:relative;display:flex;align-items:center;flex-direction:column;container-type:inline-size}
+h1{width:100%;transform:rotate(-5deg);margin-bottom:.4em}
+.title{overflow:visible}
+.ribbon{position:relative;transform:rotate(-4deg);background:var(--ink);color:#fffdf0;font-size:4.4cqw;letter-spacing:.12em;line-height:1.65;font-weight:950;padding:0 6%;margin:-1% 0 8%;clip-path:polygon(0 4%,100% 0,97% 52%,100% 99%,0 100%,3% 53%);white-space:nowrap}
+.ribbon b{color:#ffdb44;margin:0 .7em;font-size:.7em;vertical-align:.14em}
+.detective{width:53%;position:absolute;right:-1.7%;overflow:visible;filter:drop-shadow(1px 6px 0 #a058292b)}
+.float{animation:fly 4s ease-in-out infinite;transform-origin:center}
+.hover{animation:wobble 3s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translateY(-4px) rotate(1deg)}50%{transform:translateY(7px) rotate(-1.5deg)}}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg) translateY(-8px)}}
+.start{position:relative;display:flex;align-items:center;flex-direction:column}
+.cta{background:linear-gradient(#ff7150 5%,#ff5034 52%,#f93827 55%,#ff4932);color:white;border:4px solid var(--ink);border-radius:100px;box-shadow:inset 0 5px #ff9b76,inset 0 -6px #ce2834,0 6px var(--ink);font-size:clamp(23px,2.2vw,36px);gap:.5em;font-weight:1000;text-shadow:0 3px #bb2832;letter-spacing:.06em;padding:.44em 1.48em .53em 1.8em;position:relative}
+.cta .icon{width:1.15em;height:1.15em;stroke-width:4}
+.cta:before,.cta:after{content:'';position:absolute;width:1.08em;height:1.2em;background:var(--ink);clip-path:polygon(0 0,100% 35%,95% 42%,6% 20%,0 0,0 45%,89% 54%,88% 63%,0 63%,0 45%,0 100%,10% 84%,90% 75%,95% 81%,0 100%)}
+.cta:before{left:-1.55em}.cta:after{right:-1.55em;transform:scaleX(-1)}
+.duration{margin-top:21px;font-size:clamp(14px,1.14vw,17px);font-weight:750;gap:7px;white-space:nowrap}
+.duration .icon{width:1.07em}
+.foot{font-size:13px;font-weight:650;position:absolute;bottom:max(1.05vw,env(safe-area-inset-bottom));width:100%;text-align:center;color:#143751;text-shadow:0 1px 2px #ffffffb0}
+@media(max-aspect-ratio:1/1),(max-width:740px) and (orientation:portrait){
+#app:before{background:repeating-conic-gradient(from 10deg at 50% 53%,#fff8cd50 0deg 10deg,transparent 10deg 22deg)}
+.top{width:89%;height:clamp(62px,9svh,94px)}.round{width:38px;height:38px;font-size:16px;border-width:2.5px}.tools{gap:10px}
+.stage{width:min(96%,70svh);min-height:550px;margin:0 auto 0;flex-direction:column;justify-content:center;padding-bottom:5svh}
+.copy{display:contents}
+h1{width:min(99%,58svh);margin:0 0 1vw}
+.ribbon{font-size:clamp(16px,min(4.75vw,2.8svh),26px);padding:0 7%;margin:-.5% auto -3%}
+.detective{position:relative;right:auto;width:min(104%,51svh);margin:0 auto -1.5%}
+.river{height:16%}.city{width:185%;left:-8%}
+.cta{font-size:clamp(22px,3svh,31px);padding:.42em 1.55em .53em 1.7em}
+.duration{margin-top:14px;font-size:14px}
+.foot{font-size:11px;bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-height:550px) and (orientation:landscape){
+.stage{min-height:310px;margin:-3vh auto 10vh}.top{height:58px}.cta{font-size:18px}.foot{font-size:11px;bottom:4px}.duration{font-size:12px;margin-top:12px}.round{width:34px;height:34px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.start{order:4}.duration{background:#fff6c7;border:2px solid var(--ink);border-radius:24px;margin-top:17px;padding:4px 13px;gap:6px}
+@media(max-aspect-ratio:1/1){.river{height:13%}.city{bottom:97%;width:221%;left:-15%}.duration{background:none;border:0;margin-top:10px}.detective{margin:1.4% auto -1%}.ribbon{margin:0 auto}.start{z-index:1}}
+#app:not(.home){background:radial-gradient(ellipse at center,#fff4bf,#ffdb55)}
+.play .top,.end .top{width:min(92%,730px);height:70px}
+.back{gap:3px;font-size:15px}
+.play .river,.end .river{opacity:.68}
+.play .round,.end .round{width:36px;height:36px;border-width:2px;font-size:16px}
+.wrap{width:min(92%,570px);margin:0 auto;position:relative;z-index:1;animation:appear .32s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}}
+.status{display:flex;align-items:center;gap:12px;margin:4px 1px 17px;font-size:15px;font-weight:900}
+.steps{display:flex;gap:5px;flex:1}
+.steps i{height:12px;border-radius:8px;background:#fff9de;border:2px solid}
+.steps i{flex:1}.steps .now{background:#ff5140}.steps .done{background:#1789d4}
+.number{font-size:22px;line-height:1}.status small{margin-left:4px;color:#435374}.status .row{gap:4px}
+.sheet,dialog{border:var(--line);background:var(--paper);border-radius:22px;box-shadow:0 5px var(--ink);overflow:hidden}
+.sheet{margin-bottom:17px}
+.head{padding:11px 16px;background:var(--ink);color:white;display:flex;align-items:center;justify-content:space-between;font-size:17px;font-weight:800}
+.head .row{gap:7px}.head small{font-size:12px;color:#ffdc48}
+.channel{padding:18px;background:#e5f4fc;background-image:radial-gradient(#accfe980 1px,transparent 1.3px);background-size:9px 9px}
+.msg{display:flex;gap:11px}
+.avatar{width:46px;height:46px;flex:none}
+.who{font-size:13px;color:#455a71;font-weight:700;line-height:1.3;margin-bottom:6px}
+.bubble{position:relative;padding:11px 14px;line-height:1.58;font-weight:700;background:white;border:2px solid;border-radius:2px 14px 14px 14px;box-shadow:0 2px #14274617;font-size:17px}
+.msg>div{min-width:0}
+.attachment{font-size:13px;text-align:left;display:flex;align-items:center;gap:10px;width:100%;background:#fff4c4;border:1.8px solid;border-radius:10px;padding:7px 10px;margin-top:9px}
+.attachment b{display:block;font-size:16px}.attachment .icon{margin-left:auto}
+.ticket{width:55px;flex:none;transform:rotate(-6deg)}
+.incoming{font-size:14px;line-height:1.6;margin-top:11px;display:flex;gap:9px;align-items:center;font-weight:600}
+.incoming .avatar{width:34px;height:34px}
+.incoming span{background:#ffffffe6;padding:6px 9px;border-radius:2px 12px 12px 12px}
+.incoming b{font-weight:900}
+.investigate{padding:14px 18px 18px;border-top:2px solid}
+.label{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:900}
+.label small{font-size:12px;color:#536682;font-weight:600}
+.clues{display:flex;gap:10px;margin-top:11px}
+.clues button,.action{border:2px solid;border-radius:12px;box-shadow:0 3px var(--ink);background:#ffe06b;font-size:15px;gap:5px;padding:10px 4px;flex:1}
+.clues .read{background:#caf2e5}
+.choices{display:grid;gap:11px;margin-top:12px}
+.choice{width:100%;border:2.5px solid;border-radius:14px;box-shadow:0 3px var(--ink);background:#fffcf0;justify-content:flex-start;text-align:left;padding:10px 14px;font-size:16px;line-height:1.45;gap:12px}
+.choice strong{font:900 16px Arial;background:var(--ink);color:white;border-radius:8px;padding:5px 8px}
+.choice .icon{margin-left:auto;width:17px}
+@media(hover:hover){.choice:hover{background:#ffed98}}
+h2{font-size:21px;line-height:1.4;font-weight:1000}
+.caption{margin:24px 0 max(14px,env(safe-area-inset-bottom));font-weight:650;letter-spacing:.02em;text-align:center;font-size:12px;color:#193355;text-shadow:0 0 4px #fff,0 0 4px #fff}
+dialog{width:min(92%,460px);padding:21px;color:inherit;overflow:auto;max-height:88svh}
+dialog[open]{animation:appear .2s ease}
+dialog::backdrop{background:#112441aa;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+.dialogTop{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.dialogTop button{padding:4px}.dialogTop h2{display:flex;gap:7px;align-items:center}
+dialog p,.explain{font-size:16px;line-height:1.75;font-weight:550;margin:10px 0}
+.record{background:#fff2b9;border-radius:12px;padding:14px;margin:10px 0 16px;border:2px dashed #ba8c32}
+.record strong{display:block;font-size:13px;color:#825120;margin-bottom:6px}
+.record p{margin:0;white-space:pre-line}
+.action{padding:12px 10px;width:100%;margin-top:14px;font-size:16px;border:2.5px solid var(--ink)}
+.hot{background:#f34432;color:white}
+.video{position:relative;overflow:hidden;border-radius:10px;border:2px solid var(--ink);margin:9px 0 0;display:block;width:100%;background:#12254c}
+.video>svg{max-height:156px}
+.video .overlay{position:absolute;inset:0;display:grid;place-items:center;background:#0003;color:white}
+.video .icon{width:42px;height:42px;padding:9px;background:#112342b3;border-radius:50%;border:2px solid}
+.video small{position:absolute;bottom:5px;right:6px;background:#000a;color:white;padding:2px 6px;border-radius:4px;font-size:11px}
+.video.active .overlay{opacity:0}
+.burst{opacity:.7;transform-box:fill-box;transform-origin:center}
+.active .burst{animation:boom 1.5s ease-out 3}
+@keyframes boom{0%{transform:scale(.05);opacity:0}20%{opacity:1}100%{opacity:0;transform:scale(1.3) translateY(8px)}}
+.photo{display:flex;gap:13px;align-items:center;margin-top:10px;padding:9px;border-radius:8px;background:#def0fa;font-size:14px}
+.photo svg{width:62px;flex:none}
+.result,.report{padding:22px}
+.tag{display:inline-flex;border:2px solid var(--ink);border-radius:7px;font-size:14px;padding:4px 9px;transform:rotate(-3deg);background:#ffdf55;font-weight:900}
+.good{background:#91ebca}.bad{background:#ff907f}
+.result h2{margin:15px 0 8px;font-size:25px}
+.verdict{display:flex;justify-content:space-between;align-items:center}
+.verdict b{color:#0866a0}
+.answer{background:#e4f3ff;padding:13px;border-radius:12px;font-size:15px;line-height:1.6}
+.answer b{display:block;color:#135f9d}
+.branch-note{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:7px 10px;border:2px dashed #6a8397;border-radius:10px;background:#fff8d6;color:#26455c;font-size:13px;font-weight:800}
+.branch-note span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#142746;color:#ffdc48;flex:none}
+.route-panel{display:flex;align-items:center;gap:10px;padding:9px 11px;margin:-4px 0 11px;border:2px solid var(--ink);border-radius:12px;background:#fffdf1;box-shadow:0 2px #14274620}.route-panel .route-mark{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#142746;color:#ffdc48;font-weight:1000;font-size:18px}.route-panel b{display:block;font-size:14px}.route-panel small{display:block;font-size:11px;font-weight:650;color:#52677a;margin-top:2px}.route-source{background:#e2f7ed}.route-source .route-mark{background:#08784e}.route-pause{background:#fff5c8}.route-pause .route-mark{background:#9a6b00}.route-spread{background:#ffe1dc}.route-spread .route-mark{background:#d32f28}
+.route-split{margin-left:auto;padding:4px 8px;border-radius:99px;background:#fff;color:#185c81;border:1px solid #83a6ba;font-size:11px;font-weight:900;white-space:nowrap}
+.evidence{border:2px solid var(--ink);border-radius:12px;margin:0 0 12px;overflow:hidden;background:#f8fbf8;box-shadow:0 3px #1427461c}
+.evidence-bar{padding:7px 10px;background:#e6f4fc;border-bottom:2px solid var(--ink);font-size:13px;font-weight:900}
+.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#1bb474;margin-right:5px}
+.evidence-bubble{margin:10px 12px;padding:9px 11px;border:1.5px solid #9bb1c0;border-radius:4px 12px 12px 12px;background:white;font-size:13px;line-height:1.6}
+.reply-bubble{background:#fff1c1;margin-left:38px}
+.evidence-stamp{display:block;margin:0 12px 10px;color:#d23a2b;font-size:12px;font-weight:900}
+.evidence-official{padding:13px;background:#fffdf1}
+.official-top{display:flex;align-items:center;gap:9px;font-size:13px}.official-top small{display:block;color:#637488;font-weight:600;margin-top:2px}.seal{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1679be;color:white;font-weight:1000}.verified{margin-left:auto;color:#08784e;font-size:11px;font-weight:900}.official-line{height:2px;background:#f0aa34;margin:10px 0}.evidence-official h3{font-size:16px;margin-bottom:6px}.evidence-official p{font-size:13px;line-height:1.65;margin:0;color:#334c5d}.official-sign{margin-top:9px;padding-top:8px;border-top:1px dashed #aab9c4;color:#08784e;font-size:12px;font-weight:900}
+.evidence-video{position:relative;background:#15294c;height:164px}.video-frame{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#86d9f0 0 55%,#61c9e4 55%)}.frame-sky:before,.frame-sky:after{content:'';position:absolute;background:#fffceb;border-radius:50% 50% 0 0;bottom:45%;width:44%;height:30%;left:3%;box-shadow:75px 11px #fffceb,145px -5px #fffceb}.frame-bridge{position:absolute;left:0;right:0;bottom:27%;height:12px;background:#df674e;box-shadow:0 15px #ffbd68}.frame-lamp{position:absolute;left:23%;bottom:37%;padding:5px 9px;background:#ffd463;border:2px solid var(--ink);border-radius:4px;font-size:12px;font-weight:1000;transform:rotate(-4deg)}.frame-spark{position:absolute;right:25%;top:21%;font-size:42px;color:#fff3a1;text-shadow:0 0 12px white}.frame-time{position:absolute;right:8px;bottom:8px;padding:2px 6px;border-radius:4px;background:#000a;color:#fff;font-size:11px}.frame-label{position:absolute;left:8px;bottom:8px;padding:2px 6px;border-radius:4px;background:#fffde8;color:#142746;font-size:11px;font-weight:900}
+.evidence-doc{padding:0;background:#fffdf3}.doc-head{display:flex;justify-content:space-between;padding:9px 11px;background:#e3f2f9;border-bottom:2px solid #b2c9d3;font-size:12px;font-weight:900}.doc-head small{color:#4f6980}.evidence-doc p{padding:12px 13px;margin:0;font-size:14px;line-height:1.75}.evidence-doc mark{background:#ffe16e;padding:2px 3px}.doc-note{padding:8px 12px;border-top:1px dashed #aebbc4;color:#14648b;font-size:12px;font-weight:900}
+.evidence-photo{height:148px;position:relative;background:linear-gradient(160deg,#c9eff9 0 50%,#efc66a 50%);overflow:hidden}.evidence-photo:before,.evidence-photo:after{content:'';position:absolute;bottom:20px;width:34%;height:70px;background:#fff3cf;border:3px solid var(--ink);transform:skew(-8deg)}.evidence-photo:before{left:8%}.evidence-photo:after{left:48%;background:#ffbd69}.photo-sign{position:absolute;z-index:1;left:12%;top:35%;padding:6px 7px;background:#fffdf1;border:2px solid var(--ink);font-size:11px;font-weight:900;transform:rotate(-6deg)}.photo-arrow{position:absolute;z-index:1;right:7%;top:37%;padding:5px;background:#ffec7d;border:2px solid var(--ink);font-size:11px;font-weight:900;transform:rotate(7deg)}
+.spread{padding:15px;background:#172f56;color:white;border-radius:14px;margin:14px 0}.spread .label small{color:#c6d9ee}.reach-line{display:flex;align-items:baseline;gap:8px;margin:10px 0 5px}.reach-line b{font-size:35px;line-height:1;color:#ffdf55}.reach-line span{font-size:13px;color:#d9e7f3}.spread-bars{display:grid;gap:5px;margin-top:9px}.spread-bar{display:grid;grid-template-columns:52px 1fr 58px;align-items:center;gap:7px;font-size:11px;color:#a7bdd5}.spread-bar i{height:8px;border-radius:10px;background:#54d5e3;display:block;transition:width .28s ease}.spread-bar b{text-align:right;font-size:11px;color:#eaf8ff}.spread-bar.active{color:#fff}.spread-bar.active b{color:#ffdf55}.spread input{display:block;accent-color:#ffda52;width:100%;margin:11px 0 2px;cursor:pointer}.spread-help{font-size:11px;color:#c6d9ee;margin-top:4px;line-height:1.5}
+.hint{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;line-height:1.5;margin:12px 0}
+.hint .avatar{width:40px;height:40px}
+.spread{padding:15px;background:#172f56;color:white;border-radius:14px;margin:14px 0}
+.spread .label small{color:#c6d9ee}
+.network{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.network svg{width:46%}
+.network b{font-size:clamp(24px,7vw,36px);display:block;color:#ffde5b;line-height:1.15}
+.network div{text-align:right;font-size:14px}
+input[type=range]{accent-color:#ffd542;width:100%;margin:9px 0 2px;cursor:pointer}
+.spread p{font-size:12px;color:#d5e7ff}
+.report{text-align:center;background:linear-gradient(#ffecab,var(--paper) 34%)}
+.report .detective{width:144px;position:static;margin:auto}
+.report h2{font-size:28px;letter-spacing:.04em}
+.score{font-size:38px;color:#e83425;font-weight:1000;line-height:1.4}
+.score small{font-size:17px;color:var(--ink)}
+.ending-route{display:inline-flex;align-items:center;gap:6px;margin:5px auto 0;padding:4px 10px;border-radius:99px;background:#e5f2fb;border:1.5px solid #6c8da3;color:#185c81;font-size:13px;font-weight:900}
+.ending-scene{position:relative;min-height:148px;margin:12px 0 4px;border:3px solid var(--ink);border-radius:16px;overflow:hidden;padding:16px 14px 10px;text-align:left;box-shadow:0 4px #14274633}.ending-scene .scene-stamp{display:inline-block;padding:5px 9px;border:2px solid var(--ink);border-radius:7px;background:#fffef2;font-size:13px;font-weight:1000;transform:rotate(-3deg)}.ending-scene p{position:absolute;left:15px;bottom:10px;margin:0;font-size:12px;font-weight:850}.scene-proof{background:linear-gradient(135deg,#d9f7e8,#80dbbd)}.scene-proof:before{content:'';position:absolute;right:-20px;top:-35px;width:160px;height:160px;border:22px solid #26a97855;border-radius:50%}.scene-chain{display:flex;align-items:center;gap:7px;margin:17px 0 0;font-size:13px}.scene-chain b{padding:6px 8px;border:2px solid var(--ink);border-radius:7px;background:#fff}.scene-chain i{font-style:normal;font-size:20px;font-weight:1000}.scene-stars{position:absolute;right:14px;bottom:30px;color:#08784e;font-weight:1000}.scene-echo{background:linear-gradient(135deg,#ffd9d0,#ff827b)}.scene-echo:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 15px,#d4313d19 15px 18px);pointer-events:none}.scene-echo .scene-stamp{color:#c72b34}.scene-network{position:relative;height:55px;margin:9px 4px 0}.scene-network i{position:absolute;width:13px;height:13px;border-radius:50%;background:#d32f28;border:2px solid var(--ink);box-shadow:21px 16px #f34a43,45px -9px #c92d39,70px 19px #ed3b4a,95px -2px #c52c37}.scene-network:before,.scene-network:after{content:'';position:absolute;left:9px;top:22px;width:110px;height:3px;background:#9c2532;transform:rotate(17deg);box-shadow:0 0 0 0 #000}.scene-network:after{transform:rotate(-12deg);top:18px}.scene-network b{position:absolute;right:7px;top:18px;font-size:20px;color:#a8242d;transform:rotate(-5deg)}.scene-lines{position:absolute;right:12px;bottom:29px;color:#a8242d;font-weight:1000}.scene-pause{background:linear-gradient(135deg,#fff1ac,#ffd45d)}.scene-pause:before{content:'';position:absolute;right:18px;top:14px;width:88px;height:88px;border:5px solid var(--ink);border-radius:50%;background:#fff7d4}.scene-pause:after{content:'';position:absolute;right:59px;top:38px;width:4px;height:32px;background:var(--ink);transform:rotate(-8deg);transform-origin:bottom}.scene-clock{position:absolute;right:43px;top:49px;font-size:16px;font-weight:1000;z-index:1}.scene-note{position:relative;width:150px;padding:9px 11px;border:2px solid var(--ink);border-radius:6px;background:#fffef3;font-size:15px;font-weight:1000;line-height:1.35;transform:rotate(-3deg);z-index:1}.scene-note small{font-size:11px;font-weight:700}.spread-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px}.spread-metrics div{padding:8px 10px;border:1.5px solid #7594b4;border-radius:10px;background:#203e69}.spread-metrics small{display:block;color:#c6d9ee;font-size:11px}.spread-metrics b{display:block;margin-top:2px;color:#ffdf55;font-size:25px;line-height:1}
+.report>p{font-size:15px;line-height:1.6;font-weight:650;margin:3px 0 15px}
+.stats{border:2px solid;background:#fff;border-radius:12px;display:flex;padding:9px 0;margin-bottom:15px}
+.stats div{flex:1;font-size:13px;font-weight:600}
+.stats div+div{border-left:2px dotted #bac4d2}
+.stats b{display:block;font-size:20px}
+.review{border-top:1px dashed #9eacbf;text-align:left;font-size:14px}
+.review summary{display:flex;align-items:center;gap:8px;font-weight:750;padding:10px 0;cursor:pointer}
+.review summary::before{content:'+';font-size:17px}.review[open] summary::before{content:'−'}
+.review summary span{margin-left:auto;color:#156895}
+.review p{line-height:1.62;padding:0 0 12px}
+@media(max-width:600px){
+.play .top,.end .top{height:59px}.status{font-size:13px;gap:9px;margin:3px 0 13px}.number{font-size:19px}
+.head{font-size:15px;padding:9px 12px}.head small{font-size:11px}
+.channel{padding:14px 12px}.avatar{width:37px;height:37px}.msg{gap:8px}.bubble{padding:9px 11px;font-size:16px}
+.investigate{padding:12px 12px 14px}.clues button{font-size:14px}.incoming{font-size:13px}.choice{font-size:15px;padding:10px}.result,.report{padding:16px}.result h2{font-size:23px}.video>svg{max-height:120px}
+}
+.poster-preview{display:block;width:min(100%,330px);margin:0 auto;border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px var(--ink)}.poster-note{font-size:13px;text-align:center;line-height:1.5}.poster-actions{display:grid;gap:8px}.poster-actions .action{margin-top:0;text-decoration:none}
+@media(max-width:360px){.channel{padding:10px 8px}.bubble{font-size:15px}.clues button{font-size:13px}.choice{font-size:14px}.head{font-size:14px}.label small{font-size:11px}.msg .avatar{width:30px}}
+</style>
+</head>
+<body><div id="app"></div><dialog id="panel" aria-labelledby="modalTitle"></dialog>
+<script>
+const ink='#142746'
+function svg(view, shapes,cls=''){
+return '<svg aria-hidden="true" class="'+cls+'" viewBox="'+view+'" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round">'+shapes+'</svg>'
+}
+const many=(n,cb)=>Array.from({length:n},(_,i)=>cb(i)).join('')
+const star=(x,y,s,c='#fff')=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="'+c+'" stroke-width="3.6" d="M0-22Q4-3 19 0Q3 3 0 23Q-3 4-19 0Q-3-3 0-22Z"/>'
+function rumor(x,y,a,s){
+return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><g class="hover">
+<path d="M-64-13h-36m8 25h-30m43 2h-4" stroke-width="5"/>
+<path d="M-43-29h80q13 0 13 14v39q0 14-13 14H12L-8 52l2-14h-37Q-56 38-56 24v-39q0-14 13-14Z" fill="#d82c37" stroke-width="5"/>
+<path d="M-43-29h80q13 0 13 14v28q0 14-13 14h-80q-13 0-13-14v-28q0-14 13-14Z" fill="#ff584c" stroke-width="4"/>
+<path d="M-47-11q-1-10 10-10h13" stroke="#ffaf8d" stroke-width="5"/>
+<path d="M-31-9L-9 0Q-28 12-31-9M29-9L9 0Q26 11 29-9" fill="#142746" stroke-width="4"/>
+<path d="M-19 10q18 9 36 0l-8 10-9-4-10 5Z" fill="white" stroke-width="3"/></g></g>`
+}
+function detective(){return svg('0 0 640 560',`
+<g stroke-width="7">
+${rumor(135,58,-15,.78)}${rumor(565,387,16,.78)}
+<path d="M87 298l-38 7m51 15-26 12m52 115-38 22m70-1-55 38m394-377 37-29m-25 51 56-25" stroke-width="6"/>
+${star(56,227,1.1)}${star(490,69,.98)}${star(560,220,.67,'#ff584c')}${star(90,388,.7)}${star(427,491,1.2)}
+<g class="float">
+<!-- scarf tails and back foot -->
+<path fill="#ff5047" d="M355 332C444 291 470 359 519 293L505 234Q553 278 608 257Q535 386 389 371L369 382Q467 344 489 403l-40-4-1 34Q408 375 354 399Z"/>
+<path d="M380 344Q501 350 545 305M373 368Q414 369 444 385" stroke="#b82634" stroke-width="6"/>
+<path fill="#fff9e9" d="M359 417Q381 410 406 435L423 411Q444 389 462 409Q485 433 444 471Q414 506 353 464Z"/>
+<path d="M449 418q-14 7-17 21" stroke="#ffbf91" stroke-width="6"/>
+<path fill="#2d73cf" d="M232 424l127-30 41 40-37 48-55-21-25 29-68-29Z"/>
+<path fill="#fff8e5" d="M218 448Q267 442 274 477Q284 520 237 533Q197 543 184 506Q169 468 218 448Z"/>
+<path d="M191 494q-2 33 35 30 16-1 28-19-37 14-63-11" fill="#ffcf95" stroke="none"/>
+<!-- coat -->
+<path fill="#1989d9" d="M245 335Q207 359 194 431Q276 483 333 441L345 427 351 446Q400 443 419 414L373 331Z"/>
+<path fill="#4ed2f2" stroke="none" d="M241 350L225 429Q272 455 322 431L329 354Z"/>
+<path fill="#1260b7" d="M332 355l7 69m-60-72 19 39 17-33m51-1-6 33-19-33" stroke-width="5"/>
+<circle cx="317" cy="400" r="6" fill="#ffe056" stroke-width="4"/><circle cx="318" cy="423" r="6" fill="#ffe056" stroke-width="4"/>
+<path fill="#38beee" d="M366 345Q402 319 433 353Q459 377 425 399Q412 411 391 395L367 382"/>
+<path fill="#fff7e1" d="M418 356Q420 339 434 341Q464 329 476 357Q487 391 450 394Q422 398 417 378Q414 370 426 366" stroke-width="6"/>
+<path fill="#ff5742" d="M214 306Q306 350 382 303L393 342Q305 391 214 341Q201 326 214 306Z"/>
+<path d="M244 334q63 26 129-2" stroke="#b52631" stroke-width="5"/>
+<!-- dumpling head -->
+<path fill="#fff6d9" d="M152 197Q176 107 311 107Q441 98 475 212Q514 331 356 345Q206 361 153 295Q119 255 152 197Z"/>
+<path fill="#ffcf98" stroke="none" d="M148 224Q135 307 267 325Q412 343 467 275Q436 350 288 341Q123 332 148 224"/>
+<path fill="#fff" stroke="none" d="M219 236Q216 131 350 135Q451 133 465 237Q459 300 319 306Q224 294 219 236"/>
+<g fill="#ff997b" stroke="none"><ellipse cx="410" cy="268" rx="23" ry="13"/><ellipse cx="264" cy="274" rx="21" ry="13"/></g>
+<path d="M401 265l-3 6m15-7-3 6m15-6-3 6" stroke-width="3" stroke="#d95245"/>
+<path fill="#142746" d="M374 215q22-5 20 22-1 21-15 18-13-3-13-21 0-14 8-19" stroke-width="3"/>
+<circle fill="white" stroke="none" cx="376" cy="226" r="6"/>
+<path d="M358 218l36-18" stroke-width="10"/>
+<path fill="#732a3d" d="M303 271Q329 278 350 265Q348 302 327 303Q312 302 303 271Z" stroke-width="5"/>
+<path fill="#ff7566" d="M315 292q10-14 28-6-14 25-28 6" stroke="none"/>
+<!-- detective cap -->
+<g transform="rotate(-10 290 128)">
+<ellipse cx="271" cy="44" rx="24" ry="17" fill="#ff6143"/>
+<path d="M142 119Q119 118 107 83Q85 108 109 151L153 181Z" fill="#177ad2"/>
+<path d="M126 161Q144 41 272 43Q395 38 429 146Q247 135 162 198L125 193Z" fill="#35bff2"/>
+<path fill="#1465c0" stroke="none" d="M130 158Q166 56 253 49Q186 87 197 165L166 191L130 188Z"/>
+<path d="M281 46Q230 67 238 161M305 48Q346 73 357 136" stroke-width="5"/>
+<path d="M175 113l14-13m-7 27 14-12m-3 26 11-10m39-58q38-26 87 3" stroke="#9cf4ff" stroke-width="8"/>
+<path fill="#1461b7" d="M123 154L154 141Q223 146 238 177L185 229Q106 230 123 154Z"/>
+<path fill="#299df0" d="M205 162Q268 123 421 129Q460 134 467 155Q482 204 392 183Q305 161 218 189Z"/>
+<path d="M233 168Q321 141 421 155Q452 159 452 175" stroke="#94edff" stroke-width="7"/>
+<circle cx="299" cy="103" r="30" fill="#ffb827" stroke-width="6"/>
+<circle cx="295" cy="99" r="24" fill="#ffe766" stroke="none"/>
+<path d="M285 102l9 9 18-21" stroke-width="7"/>
+</g>
+<!-- magnifying glass and hand -->
+<path d="M175 303l-66 87" stroke-width="41"/><path d="M175 303l-66 87" stroke="#ff6947" stroke-width="27"/>
+<path d="M186 295l-23 31" stroke-width="46"/><path d="M186 295l-22 29" stroke="#ffce48" stroke-width="32"/>
+<circle cx="216" cy="239" r="103" fill="#3286da"/><circle cx="222" cy="234" r="101" fill="#fff"/>
+<circle cx="222" cy="234" r="88" fill="#a6eeff" stroke-width="6"/>
+<circle cx="230" cy="241" r="77" fill="#d3f9fb" stroke="none"/>
+<ellipse cx="239" cy="240" rx="37" ry="45" fill="#142746"/>
+<circle cx="224" cy="224" r="15" fill="white" stroke="none"/><circle cx="254" cy="256" r="7" fill="#fff" stroke="none"/>
+<path d="M191 188l76 19" stroke-width="13"/>
+<path d="M150 239q0-40 30-60m-26 83 3 9m108 22 14-13" stroke="white" stroke-width="12"/>
+<path fill="#2e9ee9" d="M232 344Q216 324 192 336L154 358L174 401Q219 409 248 375"/>
+<path fill="#fff5db" d="M134 339Q128 321 151 323Q188 330 190 359Q191 390 158 392Q121 393 116 369Q106 361 118 350Q116 339 134 339Z" stroke-width="6"/>
+<path d="M121 351l14 3m-12 12 12 2" stroke-width="5"/>
+</g>
+</g>`,'detective')}
+function city(){
+const wheel=many(28,i=>`<g transform="rotate(${i*360/28})"><path d="M0 0L-18-151M0 0L18-151" stroke-width="1.6"/><circle cy="-161" r="7.2" fill="#ff7b50" stroke-width="3"/></g>`)
+let front=many(23,i=>{
+const h=[96,64,104,76,51,100,86][i%7]
+return `<g transform="translate(${i*80-11} ${395-h})"><rect width="80" height="${h}" fill="${['#fff3cc','#ffbc71','#ffe09b'][i%3]}"/><path fill="#fa7451" d="M-3 3L12-18H68L83 3Z"/>${many(i%7===4?1:2,j=>many(4,k=>`<path d="M${10+17*k} ${15+30*j}v12" stroke-width="7"/>`))}<path d="M0 ${h-12}h80"/></g>`
+})
+return svg('0 0 1800 460',`
+<g stroke-width="4" stroke="#285275">
+<g fill="#fffbe4" stroke="none"><path d="M0 219Q43 195 60 203Q71 126 148 162Q201 67 272 159Q325 152 325 198Q370 180 413 216Q529 221 558 287H0ZM1188 281Q1234 208 1347 207Q1359 144 1427 157Q1513 57 1588 173Q1655 133 1681 188Q1785 162 1800 117V345Z"/></g>
+<g fill="#a4dfeb" stroke="#518da4" stroke-width="2">${many(42,i=>{let h=65+Math.floor((Math.sin(i*124)+1)*47);return `<path d="M${44*i} 357v-${h}h53v${h}Z"/>`})}</g>
+<g transform="translate(298 202)" fill="none">
+<circle r="155" fill="#fffbea" fill-opacity=".52"/><circle r="144"/>${wheel}
+<path fill="#f9faf3" d="M-95 199L-9-9L7-9L96 199L75 199L0 23L-75 199Z"/><circle r="15" fill="#ffb932"/></g>
+<g fill="#81d1ee"><path d="M524 342V181L570 123L585 342ZM609 352V228L658 180V342ZM1460 360V128L1508 63L1525 360Z"/><path d="M550 171v152m933-190v167m18-203v207" stroke="#f6ffff" stroke-width="7"/></g>
+${front}
+<g transform="translate(1617 207)" fill="#ffda88">
+<path d="M-42 180V10h84v170M-52 14L-37-4Q-33-43 0-55Q33-43 37-4L52 14Z" fill="#ff9561"/>
+<path d="M0-83v28M-48 84h96M-49 105h98M-48 25h96"/><circle cy="54" r="21" fill="#fff9ed"/><path d="M0 42v12l11 4m-32 67v28m20-28v28m20-28v28" stroke-width="6"/></g>
+<path fill="#55caed" d="M0 385h1800v100H0Z"/><path fill="#fff5d7" d="M0 370h1800v14H0z"/>
+<path d="M0 397H1800M0 427h113m44 0h199m68 15h77m25-28h121m457-6h195m98 29h222m57-22h124" stroke="#e2faff" stroke-width="6"/>
+</g>`,'city')}
+
+const icons={
+sound:'M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8M19 5q7 7 0 14',
+mute:'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6m0-6-6 6',
+help:'M7 8a5 5 0 1 1 8 4q-3 1-3 4m0 4h.01',
+go:'M5 6l6 6-6 6M14 6l6 6-6 6',
+time:'M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0',
+back:'M15 5l-7 7 7 7',
+close:'M5 5l14 14M19 5 5 19',
+search:'M16 16l6 6M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+reply:'M10 7V3L2 11l8 7v-5q7 0 12 7Q21 7 10 7Z',
+send:'M2 10 22 3l-7 19-4-9-9-3Zm9 3L22 3',
+check:'M3 12l6 6L21 5',flag:'M5 22V3q4-3 8 0t8 0v11q-4 3-8 0t-8 0',
+chat:'M4 4H20q2 0 2 2v10q0 2-2 2h-9l-6 4v-4H4q-2 0-2-2V6q0-2 2-2M7 11h.1m5 0h.1m5 0h.1',
+play:'M6 4l14 8-14 8Z',again:'M3 5v6h6M4 10a9 9 0 1 1 1 8',
+download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+next:'M4 12h16m-6-6 6 6-6 6',
+book:'M5 3h14v18H5ZM9 8h6M9 12h6M9 16h3',map:'M4 5l6-2 4 2 6-2v16l-6 2-4-2-6 2Z M10 3v16M14 5v16'
+}
+function icon(name){return svg('0 0 24 24','<path d="'+icons[name]+'"/>','icon')}
+const logo=svg('0 0 48 48','<g stroke-width="4"><path d="M30 30l12 12" stroke-width="9"/><circle cx="20" cy="20" r="16" fill="#fffef4"/><circle cx="20" cy="20" r="12.5" fill="#7ae6fb" stroke="none"/><path d="M12 20l6 6L29 14"/></g>')
+const app=document.getElementById('app'),panel=document.getElementById('panel')
+const note='情节纯属虚构 · 本内容经AI技术辅助生成'
+let sound=false,ctx
+function tone(freq=650){
+if(!sound)return
+try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume()
+const o=ctx.createOscillator(),v=ctx.createGain(),t=ctx.currentTime
+o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq*1.45,t+.09);v.gain.setValueAtTime(.09,t);v.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(v);v.connect(ctx.destination);o.start();o.stop(t+.19)}catch(e){sound=false}}
+function topbar(home){
+return `<header class="top">${home?'<div class="brand">'+logo+'津门鉴真社</div>':'<button class="back" data-do="back">'+icon('back')+'返回首页</button>'}
+<div class="tools"><button class="round" data-do="sound" aria-label="${sound?'关闭':'开启'}音效">${icon(sound?'sound':'mute')}</button><button class="round" data-do="help" aria-label="玩法说明">${icon('help')}</button></div></header>`
+}
+function titleArt(){
+const letters=Array.from('谣言模拟器').map((ch,i)=>`<text x="${81+137*i}" y="${[148,144,151,146,151][i]}" text-anchor="middle" transform="rotate(${[-5,3,-2,2,5][i]} ${81+137*i} 88)" fill="${i<2?'#fa4235':'#fffdf1'}">${ch}</text>`).join('')
+return svg('0 0 710 195',`<g stroke-width="6">${star(689,35,.95)}<path d="M15 39L6 16l22 14m5-11L34 3l8 14" fill="#ff593a"/>
+<g font-weight="1000" font-size="136" transform="translate(2 0)">
+<g stroke="white" stroke-width="29" transform="translate(0 6)">${letters}</g>
+<g stroke-width="19" transform="translate(0 11)">${letters}</g>
+<g stroke-width="15">${letters}</g>
+<g stroke-width="2" stroke="none">${letters}</g>
+</g></g>`,'title')
+}
+function home(){
+app.className='home'
+app.innerHTML=topbar(true)+`<div class="river">${city()}</div>
+<main class="stage"><div class="copy">
+<h1 aria-label="谣言模拟器">${titleArt()}</h1>
+<div class="ribbon"><b>★</b>你能守住真相吗？<b>★</b></div>
+
+<div class="start"><button class="cta" data-do="start">开始挑战 ${icon('go')}</button>
+<div class="row duration">${icon('chat')}5 条消息 · ${icon('time')}约 3 分钟</div></div></div>${detective()}</main><footer class="foot">${note}</footer>`
+window.scrollTo(0,0)
+}
+home()
+
+const cases=[
+{
+title:'转发就送双人餐？',time:'16:08',place:'咱家吃嘛呀（8）',who:'二姨',person:0,
+msg:'快看！海河边的小满夜市开张啦！转三个群就送双人餐，咱晚上去吃煎饼果子！',
+extra:'ticket',reply:'我正准备转班群呢，算我一个！',friend:'小津',
+clues:[
+['reply','问问二姨','二姨的回复','“我从牌友群存的图。谁发的？我再往上翻翻……嗨，原来也是别人转的。”','转发的人能找到最初的发布者吗？'],
+['search','查夜市公告','小满夜市筹备组 · 今日 15:40','今晚仅有到场集章换贴纸活动。网传“转发三群领双人餐”海报并非本夜市发布，请勿转发。','对一下主办方、参与条件和奖品。']
+],
+choices:[['转到班群，先占个名额',0,'你一转，班群又有十个人跟着转。二姨连晚饭都没准备。'],['把澄清公告发回群，提醒别转',12,'二姨撤回了图片，小津也停下了转发。'],['先放着，等别人领到了再说',6,'你没转发，但小津还在等大家帮他凑够三个群。']],
+truth:'海报是假的',proof:'主办方明确否认发过这张海报。今晚的活动是集章换贴纸，跟转发次数无关。',tip:'熟人转来的截图，也要找到首发账号。'
+},
+{
+title:'今晚有烟花秀？',time:'16:45',place:'同城短视频',who:'海河边儿的风',person:1,
+msg:'就在今晚八点！小满夜市上空，烟花照亮整条海河！错过等明年！',extra:'video',friend:'二姨',
+reply:['双人餐泡汤了，烟花总能看吧？','上回幸亏你拦着！这段也给瞅瞅？','刚才那张图还没信儿，这个有视频！'],
+clues:[
+['play','逐帧看招牌','暂停画面 · 第 3 秒','放大河边的亮牌，能读到“北湾迎春灯会”。桥上还挂着一排红灯笼。','画面里有没有能定位地点的文字？'],
+['search','找最早发布','拍摄者「阿越」 · 去年 2 月','原视频标题是《北湾迎春灯会闭幕夜》。同一条船经过桥洞，同一朵金色烟花在左上方绽开。','这段画面能证明今晚的安排吗？']
+],
+choices:[['不转视频，照样约大家去等烟花',6,'你们提前占了位置，旁边的摊主听到后也跟着等。'],['配上“亲眼所见”，发到朋友圈',0,'有人已经带着相机赶过来，评论区还在追问最佳机位。'],['贴出原片，举报时间地点误导',12,'二姨看了两段画面，取消了专程来看烟花的计划。']],
+truth:'旧视频换了新标题',proof:'视频拍的是去年的北湾灯会。它不能证明今晚海河边有烟花，也不能单凭它断言今晚一定没有。',tip:'画面可以是真的，配文仍可能张冠李戴。'
+},
+{
+title:'集合点临时改了？',time:'17:30',place:'朋友动态',who:'小津',person:2,
+msg:'大伙儿别在老钟楼等啦！小满夜市的志愿者集合点改到蓝棚了，游客还是走钟楼入口。',extra:'map',friend:'小夏',
+reply:['刚才烟花那条闹乌龙了，这次准吗？','我也去找了原帖，这次咱看哪儿？','我都到钟楼了，咱们该往哪儿走？'],
+clues:[
+['book','看通知全文','小满夜市志愿者群 · 置顶公告','今日 17:15 更新｜志愿者请于 18:00 到蓝棚签到。游客入口不变，仍从老钟楼进入。','注意这条通知说的是哪一群人。'],
+['reply','问现场领队','志愿者领队 · 现场回复','“我就在蓝棚，签到表刚搬过来。老钟楼那边现在专门给游客进场，志愿者沿河走一百米就到。”','现场消息能与通知内容相互印证吗？']
+],
+choices:[['附上通知，分别指明两处地点',12,'志愿者在蓝棚顺利签到，游客也找到了入口。'],['告诉所有人都去蓝棚',0,'一群游客跟着去了蓝棚，志愿者只好挨个解释。'],['先说还要核对对象，暂不下结论',6,'你没有把通知一口气转给所有人，群里先等现场领队确认。']],
+truth:'变更属实，只涉及志愿者',proof:'更新公告和领队说法一致。志愿者去蓝棚签到，游客仍从老钟楼进入。漏掉适用对象，真消息也会传变样。',tip:'查到真消息，也要把限定条件一起带上。'
+},
+{
+title:'摊位都撤了？',time:'18:20',place:'津门吃货群（56）',who:'大刘',person:3,
+msg:'小满夜市的摊位全撤了？我在河边拍到的，棚子都空了。大伙儿别白跑啊！',extra:'tents',friend:'小津',
+reply:['刚才已经跑错了一趟，这就回家吗？','我按你说的到了蓝棚，这就收摊了？','我这边刚到，怎么回事？'],
+clues:[
+['search','查看原图','相册原图 · 今日 18:16','拍摄时间确实是刚才。展开原图，左侧牌子上写着“白天旧书市集”，右边的路牌指向“小满夜市 →”。','时间没错，再看看镜头拍到了哪里。'],
+['reply','连线摊主','夜市摊主 · 今日 18:23','“我在小满夜市 12 号摊，刚做完第六份果子。旧书摊下午六点收，跟我们隔着一条小路。”','一个仍在营业的摊位，能否推翻“全撤了”？']
+],
+choices:[['悄悄退出群聊，免得说错',6,'你没扩散消息，群里几位朋友却已打算掉头。'],['提醒认错了市集，附上完整原图',12,'大刘补发了全图，还给大家指了去夜市的路。'],['转告家人夜市取消，赶紧回家',0,'二姨刚下车就掉头，群里又传出了“夜市停办”。']],
+truth:'照片是真的，地点认错了',proof:'撤摊的是白天的旧书市集。完整路牌和夜市摊主的回复都能说明，小满夜市并没有全部撤摊。',tip:'多看一眼照片边缘，裁掉的可能正是关键。'
+},
+{
+title:'明天加开一场？',time:'21:12',place:'咱家吃嘛呀（8）',who:'二姨',person:0,
+msg:'隔壁群说小满夜市明晚加开一场，摊主都接到通知了！明儿再约一回？',extra:'voice',friend:'小夏',
+reply:['我今天扑了个空，明天可别再跑冤枉路。','今天逛得真过瘾！明天我想带爸妈来。','群里两种说法都有，到底听谁的？'],
+clues:[
+['book','读筹备记录','筹备组会议摘要 · 20:50','提议延长一天。是否加场取决于场地协调结果，明日上午十点前另发公告。','“提议”和“决定”之间，还差哪一步？'],
+['reply','听完整转述','摊主发来的完整文字','“负责人问我们要是明天加场，有多少人愿意来。我报了名，能不能开还得等通知。”','听到的消息里，有没有被省掉的前提？']
+],
+choices:[['告诉二姨绝对不加场',0,'你把“尚未确定”说成了“确定没有”，家人也跟着这样传。'],['告诉群里已经定了，赶紧约人',0,'群友开始订车，可主办方还没确认场地。'],['说明还在商量，等明早公告',12,'二姨把闹钟定在明早十点，等有了准信儿再约。']],
+truth:'目前证据不足',proof:'征询摊主意向和正式通知是两回事。现在既不能说一定加场，也不能断言取消。',tip:'证据不够时，保留判断也是一种答案。'
+}
+]
+
+let game={i:0,score:0,points:[],reach:0,logs:[],lastGain:null,lastChoice:'',route:null,route2:null,impact:0,peakRound:0,corrections:0}
+const routeInfo={
+source:{name:'证据线',mark:'✓',title:'你把证据带进了群聊',text:'群友开始等你贴出处，后面的消息会更关注来源和限定条件。',ending:'你把查证方法也一起传了下去。'},
+pause:{name:'谨慎线',mark:'△',title:'你让群聊先停了一下',text:'大家还在等一个完整答案，后面的消息会考验你能否把“不确定”说清楚。',ending:'你没有急着下结论，给真相留出了时间。'},
+spread:{name:'扩散线',mark:'×',title:'未经核验的说法已经进了下一群',text:'新的消息会带着前一条的误解继续变形，后面需要更费力地追回来源。',ending:'你看见了一条消息怎样越传越像“大家都知道”。'}
+}
+function route(){return routeInfo[game.route]||routeInfo.pause}
+function routeMessage(c){
+if(!game.route)return c.msg
+if(game.i===1){
+if(game.route==='source')return '上一条你把主办方公告贴进了群。现在有人发来一段烟花视频，问这次有没有原始拍摄时间。'
+if(game.route==='spread')return '上一条海报已经在几个群里转开。有人顺手发来一段烟花视频，说“这下总是真的了”。'
+return '上一条你选择先等等。群友没有继续转海报，却开始问这段烟花视频能不能证明今晚有活动。'
+}
+if(game.i===2){
+if(game.route==='source')return '你们开始把来源写在消息下面。小津发来集合通知，提醒大家注意“志愿者”和“游客”是两种人。'
+if(game.route==='spread')return '烟花视频的旧标题已经被改了好几版。小津又发来集合通知，大家只看见了“蓝棚”两个字。'
+return '大家还在等完整证据。小津发来集合通知，问你能不能把适用对象和入口一起说清楚。'
+}
+if(game.i===3){
+if(game.route2==='context')return '你上一关把志愿者和游客分开说明了。大刘发来一张河边照片，问完整画面是不是关键。'
+if(game.route2==='noise')return '上一关的“蓝棚”被传成了所有人的入口。大刘发来一张裁切照片，群里已经有人准备回家。'
+return '上一关大家终于停下来等条件。大刘发来一张河边照片，问你能不能先确认它拍的是哪一个市集。'
+}
+if(game.i===4){
+if(game.route2==='context')return '前面几次你都把出处和条件一起写清楚。二姨这次先问：主办方的正式公告出来了吗？'
+if(game.route==='spread')return '隔壁群已经把“明晚可能加开”传成了定论！二姨问：摊主都接到通知了，明儿再约一回？'
+return '大家记得你上次说要等公告。二姨问：隔壁群说小满夜市明晚加开一场，这个消息现在能确定吗？'
+}
+return c.msg
+}
+function routeReply(c){
+if(!game.route)return Array.isArray(c.reply)?c.reply[game.i%3]:c.reply
+if(game.i===1){
+if(game.route==='source')return '二姨：我找到了原视频标题，先别把它当成今晚的安排。'
+if(game.route==='spread')return '小津：我已经把视频转到两个群了，大家都在问最佳机位。'
+return '小夏：这段画面是真的，可时间和地点还得再对一下。'
+}
+if(game.i===2){
+if(game.route==='source')return '小津：收到，我把“志愿者”和“游客”分别标出来了。'
+if(game.route==='spread')return '小夏：我只看到蓝棚，游客也要去那里吗？'
+return '二姨：我看不懂这张通知，谁能说说到底谁去蓝棚？'
+}
+if(game.i===3){
+if(game.route2==='context')return '大刘：多亏你提醒，我把整张原图补上了。'
+if(game.route2==='noise')return '小津：我已经到蓝棚了，可这里不像夜市入口。'
+return '小夏：照片时间没错，地点还不能只看这一角。'
+}
+if(game.i===4){
+if(game.route2==='context')return '小津：先把主办方公告发来，再决定要不要约人。'
+if(game.route==='spread')return '小夏：我已经转到两个群了，大家都在问集合时间。'
+return '小津：先别急着订车，明早十点前应该会有正式说法。'
+}
+return Array.isArray(c.reply)?c.reply[game.i%3]:c.reply
+}
+function avatar(type=0,small=false){
+const fills=['#ff8d65','#55cdea','#ffce49','#98d9a8']
+return svg('0 0 80 80',`<circle cx="40" cy="40" r="37" fill="#fff9dd" stroke-width="4"/><path fill="${fills[type%4]}" d="M7 48Q9 12 40 9Q71 13 73 48v17H7Z" stroke-width="3"/><circle cx="30" cy="39" r="4" fill="#142746" stroke="none"/><circle cx="51" cy="39" r="4" fill="#142746" stroke="none"/><path d="M29 53q11 10 22 0" stroke-width="3"/>`,'avatar')
+}
+function evidenceVisual(c,j){
+const cl=c.clues[j],kind=cl[0]
+if(kind==='reply')return `<div class="evidence evidence-chat"><div class="evidence-bar"><span class="online-dot"></span>群聊原消息</div><div class="evidence-bubble"><b>${c.who}</b><br>${c.msg.slice(0,34)}…</div><div class="evidence-bubble reply-bubble"><b>二姨 · 16:12</b><br>我也是从别人那里看到的，还没找到最早发布者。</div><span class="evidence-stamp">来源未核实</span></div>`
+if(kind==='search')return `<div class="evidence evidence-official"><div class="official-top"><span class="seal">津</span><span><b>小满夜市筹备组</b><small>官方公告 · 今日 15:40</small></span><span class="verified">✓ 已认证</span></div><div class="official-line"></div><h3>活动信息核验说明</h3><p>请以本账号发布的活动安排为准。网传截图缺少原始出处，转发前请先核对活动时间、地点和奖品条件。</p><div class="official-sign">主办方信息 · 可追溯</div></div>`
+if(kind==='play')return `<div class="evidence evidence-video"><div class="video-frame"><div class="frame-sky"></div><div class="frame-bridge"></div><div class="frame-lamp">北湾迎春灯会</div><div class="frame-spark">✦</div></div><span class="frame-time">00:03.2</span><span class="frame-label">暂停画面 · 放大招牌</span></div>`
+if(kind==='book')return `<div class="evidence evidence-doc"><div class="doc-head"><span>志愿者群 · 置顶公告</span><small>17:15</small></div><p>今日 18:00 到 <mark>蓝棚签到</mark>。游客入口不变，仍从 <mark>老钟楼</mark> 进入。</p><div class="doc-note">注意适用对象：志愿者 ≠ 游客</div></div>`
+return `<div class="evidence evidence-photo"><div class="photo-sign">白天旧书市集</div><div class="photo-arrow">→ 小满夜市</div><span class="frame-label">完整原图 · 今日 18:16</span></div>`
+}
+function branchNote(){
+if(game.i===0||game.lastGain===null)return ''
+const note=game.lastGain>=10?'你把证据发回群里，新的消息先问起了来源。':game.lastGain>0?'你暂缓了转发，群里少了一个放大器，但疑问还在继续。':'上一条消息已经扩散，新的群友带着未经核验的说法追问。'
+return `<div class="branch-note"><span>${game.lastGain>=10?'✓':game.lastGain>0?'△':'×'}</span>${note}</div>`
+}
+function routePanel(){
+if(game.i===0||!game.route)return ''
+const r=route()
+const second=game.i>=3&&game.route2?({context:{mark:'✓',name:'条件线',text:'你把适用对象说完整了。'},pause:{mark:'△',name:'等待线',text:'你还在补齐证据。'},noise:{mark:'×',name:'误传线',text:'前一条消息留下了新的误解。'}}[game.route2]):null
+return `<div class="route-panel route-${game.route}"><span class="route-mark">${r.mark}</span><div><b>${r.name}</b><small>${r.title}</small></div>${second?`<span class="route-split">${second.mark} ${second.name}</span>`:''}</div>`
+}
+function choicesFor(c){
+if(game.i===3){
+if(game.route==='source')return [['补发完整原图和地点说明',12,'你把完整画面和地点差异一起发出，群友找到了正确入口。'],['只发“照片是真的”',6,'你没有继续扩散地点判断，但群友还在等更完整的说明。'],['跟着原图继续转发，却不说明地点',0,'照片被继续当成夜市现场，更多人开始准备掉头。']]
+if(game.route==='spread')return [['发纠正帖并标出两处市集',12,'你把旧书市集和小满夜市标在同一张图上，群里的误会开始收回来。'],['只撤回自己的消息',6,'你停止了继续扩散，可已经看到的人还不知道哪里错了。'],['继续转“夜市取消”',0,'“摊位全撤”的说法又进入了新的群。']]
+return [['先问摊主，再回复群里',12,'摊主确认仍在营业，你把原图和回复一起发回群里。'],['提醒大家等现场确认',6,'大家暂时没有掉头，但也还没有一条完整结论。'],['把“可能撤摊”说成“已经撤了”',0,'一个猜测被写成了确定消息，群里开始催人回家。']]
+}
+if(game.i===4){
+if(game.route==='source')return [['附上筹备组公告，说明尚未确定',12,'你把“提议”与“决定”分开写，二姨等到了正式安排。'],['告诉大家等十点更新',6,'群友没有立刻订车，大家把确认时间记了下来。'],['把“提议”写成“已经加场”',0,'有人的车票已经订好，主办方还没有发出加场通知。']]
+if(game.route==='spread')return [['发“尚未确定”并附会议摘要',12,'你用原文追回了已经跑远的说法，群里开始撤回订车计划。'],['删掉原帖，但不解释原因',6,'你停止了继续扩散，可之前看到的人仍不知道消息为何被删。'],['继续催大家订车',0,'“明晚加开”被更多人当成定局，误传继续向外扩散。']]
+return [['转发正式公告并保留条件',12,'你把等待时间和不确定性一起说清楚，大家决定等明早公告。'],['只说“消息待确认”',6,'群友暂时停下，但还不知道要等哪一条正式消息。'],['按传闻先约车',0,'有人先订了车，等主办方公告时已经来不及取消。']]
+}
+return c.choices
+}
+function spreadRound(){return Math.max(0,Math.min(5,1+game.impact))}
+function endingScene(){
+if(game.route==='source')return `<div class="ending-scene scene-proof"><span class="scene-stamp">✓ 来源已核验</span><div class="scene-chain"><b>原帖</b><i>→</i><b>公告</b><i>→</i><b>完整转述</b></div><p>群友转发前，先停一下找出处</p><div class="scene-stars">✦　✦　✦</div></div>`
+if(game.route==='spread')return `<div class="ending-scene scene-echo"><span class="scene-stamp">× 误传已扩散</span><div class="scene-network"><i></i><i></i><i></i><i></i><i></i><i></i><b>消息跑远了</b></div><p>追回来源，要从最早一条开始</p><div class="scene-lines">╱╲　╱╲　╱╲</div></div>`
+return `<div class="ending-scene scene-pause"><span class="scene-stamp">△ 等待正式公告</span><div class="scene-clock">10:00</div><div class="scene-note">暂不判断<br><small>把条件一起说完整</small></div><p>给真相留出确认的时间</p></div>`
+}
+function propagation(){
+game.reach=Math.max(1,game.peakRound)
+const reason=game.reach>=4?'你的多次转发让消息进入了更多群。':game.reach<=1?'你多次拦截或暂缓，传播停在较早阶段。':'你的选择让消息继续前进，也留下了查证的机会。'
+return `<div class="spread"><div class="label"><span>传播演示</span><small>假设每人转给 10 个新朋友</small></div><div class="spread-metrics"><div><small>最大触达人数</small><b id="peakNum">1</b></div><div><small>最终纠正人数</small><b id="correctedNum">0</b></div></div><div class="spread-bars" id="spreadBars">${many(6,i=>`<div class="spread-bar"><span>第${i+1}轮</span><i style="width:${i===0?2:0}%"></i><b>${i===0?'1':'—'}</b></div>`)}</div><input id="spreadRange" type="range" min="0" max="5" step="1" value="${game.reach}" aria-label="传播轮次"><div class="spread-help">${reason}<br>拖动时间线，查看最大触达规模。纠正人数取决于你完成核验后有多少次把证据带回群聊。</div></div>`
+}
+function updateSpread(){
+const input=document.getElementById('spreadRange');if(!input)return
+const r=+input.value;game.reach=r
+const count=10**r
+const corrected=game.corrections?Math.min(count,10**Math.min(r,game.corrections)):0
+const peak=document.getElementById('peakNum');if(peak)peak.textContent=count.toLocaleString('zh-CN')
+const fixed=document.getElementById('correctedNum');if(fixed)fixed.textContent=corrected.toLocaleString('zh-CN')
+const bars=document.querySelectorAll('.spread-bar');bars.forEach((bar,i)=>{const n=10**i;const active=i<=r;bar.classList.toggle('active',active);const fill=bar.querySelector('i'),value=bar.querySelector('b');if(fill)fill.style.width=active?Math.max(3,Math.min(100,10+i*17))+'%': '0%';if(value)value.textContent=active?n.toLocaleString('zh-CN'):'—'})
+}
+function attachment(c){
+if(c.extra==='ticket')return `<div class="attachment">${icon('chat')}<span><b>转发领餐券</b>3群可换双人餐</span>${icon('next')}</div>`
+if(c.extra==='video')return `<div class="video" data-do="video"><${city().replace('<svg','svg')}<div class="overlay">${icon('play')}</div><small>00:13</small></div>`
+if(c.extra==='map')return `<div class="attachment">${icon('map')||icon('search')}<span><b>集合点更新</b>蓝棚签到 · 钟楼入口</span>${icon('next')}</div>`
+if(c.extra==='tents')return `<div class="photo">${svg('0 0 120 72','<rect x="4" y="8" width="112" height="60" rx="4" fill="#b8e6f4"/><path d="M8 58l24-19 16 13 23-26 39 32" fill="#ffca5c" stroke-width="3"/><path d="M15 20h92M15 30h70" stroke="#fff" stroke-width="5"/>')}<span><b>现场照片</b>河边的棚子都空了</span></div>`
+if(c.extra==='voice')return `<div class="attachment">${icon('play')}<span><b>语音 0:18</b>“摊主都接到通知了”</span><span class="pill">▶</span></div>`
+return ''
+}
+function progress(){
+return `<div class="status"><span class="number">${game.i+1}<small>/5</small></span><div class="steps">${many(5,i=>'<i class="'+(i<game.i?'done ':i===game.i?'now':'')+'"></i>')}</div><span class="row">${icon('check')}${game.score}<small>分</small></span></div>`
+}
+function play(){
+const c=cases[game.i]
+const choices=choicesFor(c)
+app.className='play';app.innerHTML=topbar(false)+`<main class="wrap">${progress()}
+<section class="sheet"><div class="head"><span class="row">${icon('chat')}${c.place}</span><small>${c.time} · 实时消息</small></div>
+<div class="channel">${routePanel()}${branchNote()}<div class="msg"><div class="avatar">${avatar(c.person)}</div><div><div class="who">${c.who}</div><div class="bubble">${routeMessage(c)}${attachment(c)}</div></div></div>
+<div class="incoming"><div class="avatar">${avatar((c.person+1)%4)}</div><span><b>${c.friend}</b>：${routeReply(c)}</span></div></div>
+<div class="investigate"><div class="label"><span>你会怎么做？</span><small>先查两处，再决定</small></div>
+<div class="clues">${c.clues.map((cl,j)=>`<button data-do="clue" data-clue="${j}">${icon(cl[0])}${cl[1]}</button>`).join('')}</div>
+<div class="choices">${choices.map((ch,j)=>`<button class="choice" data-do="choice" data-choice="${j}"><strong>${String.fromCharCode(65+j)}</strong><span>${ch[0]}</span>${icon('next')}</button>`).join('')}</div></div></section>
+<footer class="caption">${note}</footer></main>`
+}
+function showClue(j){
+const c=cases[game.i],cl=c.clues[j]
+panel.innerHTML=`<div class="dialogTop"><h2>${icon(cl[0])}${cl[1]}</h2><button data-do="close" aria-label="关闭">${icon('close')}</button></div>${evidenceVisual(c,j)}<div class="record"><strong>${cl[2]}</strong><p>${cl[3]}</p></div><p class="explain">${cl[4]}</p>`
+panel.showModal();tone(590)
+}
+function showChoice(j){
+const c=cases[game.i],ch=choicesFor(c)[j],gain=ch[1]
+game.score+=gain;game.points.push(gain);game.logs.push({title:c.title,choice:ch[0],gain})
+game.lastGain=gain;game.lastChoice=ch[0]
+if(game.i===0)game.route=gain>=10?'source':gain>0?'pause':'spread'
+if(game.i===2)game.route2=gain>=10?'context':gain>0?'pause':'noise'
+game.impact+=gain>=10?-1:gain>0?0:1
+game.peakRound=Math.max(0,Math.min(5,game.peakRound+(gain>=10?0:gain>0?1:2)))
+if(gain>=10)game.corrections++
+panel.innerHTML=`<div class="dialogTop"><h2>${gain>=10?icon('check')+ '拦住了！':gain>0?icon('search')+'稳住了':'<span style="color:#f94336">'+icon('flag')+'传开了</span>'}</h2><button data-do="close">${icon('close')}</button></div>
+<div class="result"><span class="tag ${gain>=10?'good':gain?'':'bad'}">${gain>=10?'证据充分':gain?'谨慎一步':'扩散风险'}</span><h2>${ch[2]}</h2><div class="answer"><b>事实核验 · ${c.truth}</b>${c.proof}</div><div class="hint"><div class="avatar">${avatar((c.person+2)%4)}</div><span><b>${c.friend}</b>：${c.tip}</span></div>
+<button class="action hot" data-do="continue">${game.i===4?'查看我的辨谣报告':'下一条消息'} ${icon('next')}</button></div>`
+panel.showModal();tone(gain>=10?850:gain?610:350)
+}
+function endingData(){
+const endings={
+source:{
+context:{tag:'证据传播者结局',title:'你把查证方法传下去了',desc:'你先贴出处，又把适用对象说完整。群友开始在转发前问来源和条件，消息的速度慢了下来。',class:'good'},
+pause:{tag:'证据待补结局',title:'你把方向交给了下一条证据',desc:'你已经建立了查来源的习惯，但中途仍有一处条件没有说完。群友愿意等你把证据补齐。',class:''},
+noise:{tag:'及时纠偏结局',title:'你在扩散前拉回了重点',desc:'你曾经把证据带进群聊，第三关却留下了误解。最后的核验让大家重新看见了完整条件。',class:''}},
+pause:{
+context:{tag:'谨慎校准结局',title:'你在中途校准了方向',desc:'你没有急着下结论，并在关键处补上了来源和限定条件，群聊重新找回了准确的说法。',class:'good'},
+pause:{tag:'留白观察结局',title:'你给真相留出了时间',desc:'你保持了谨慎，也承认还有证据要等。群友没有马上扩散，正式公告成为下一步。',class:''},
+noise:{tag:'误传追回结局',title:'你发现误解已经换了好几种说法',desc:'你看见了消息如何在转发中变形。最后的查证让一部分人停下来，但仍有版本已经离开了原群。',class:'bad'}},
+spread:{
+context:{tag:'迟到校准结局',title:'你追上了消息，却没忘记补条件',desc:'消息已经跑远，但你在中途补上了来源和适用对象。部分群友回到了准确的说法。',class:''},
+pause:{tag:'扩散追踪结局',title:'你开始沿着转发链追回来源',desc:'你没有继续扩大误会，却要面对已经出现的多个版本。查证从原帖开始重新展开。',class:''},
+noise:{tag:'扩散回声结局',title:'你追上了已经跑远的消息',desc:'一条未经核验的说法已经留下了许多版本。你最后开始补证据，但还要花更多力气把误解追回来。',class:'bad'}}
+}
+return (endings[game.route]||endings.pause)[game.route2]||endings.pause.pause
+}
+function report(){
+const score=game.score,good=game.points.filter(x=>x>=10).length
+const r=route(),ending=endingData()
+app.className='end';app.innerHTML=topbar(true)+`<main class="wrap"><section class="sheet report"><span class="tag ${ending.class}">${ending.tag}</span><div class="ending-route">${r.mark} ${r.name}${game.route2?' → '+({context:'条件线',pause:'等待线',noise:'误传线'}[game.route2]):''}</div><h2>${ending.title}</h2>${endingScene()}<div class="detective">${detective()}</div><div class="score">${score}<small> / 60 分</small></div><p>${ending.desc}</p>
+<div class="stats"><div><b>${good}</b>次拦截</div><div><b>${5-good}</b>次风险</div><div><b>${game.points.reduce((a,x)=>a+x,0)}</b>分</div></div>${propagation()}
+<div class="review"><details open><summary>复盘这 5 次判断 <span>${icon('book')}</span></summary>${game.logs.map((l,i)=>`<p><b>${i+1}. ${l.title}</b><br>${l.choice}<br><span style="color:${l.gain>=10?'#08754a':l.gain?'#9a6b00':'#d32f28'}">${l.gain>=10?'✓ 证据优先':l.gain?'△ 暂缓扩散':'× 传播风险'}</span></p>`).join('')}</details></div>
+<button class="action hot" data-do="restart">${icon('again')}再玩一次</button><button class="action" data-do="share">${icon('send')}生成我的挑战卡</button></section><footer class="caption">${note}</footer></main>`;updateSpread()
+}
+function help(){
+panel.innerHTML=`<div class="dialogTop"><h2>${icon('help')}玩法说明</h2><button data-do="close">${icon('close')}</button></div><p>你会在天津小满夜市的群聊里遇到 5 条消息。每条消息都能先打开两条线索，再决定是否把它发给更多人。</p><p>结算会看你是否优先查找来源、时间、地点和限定条件。分数只是游戏反馈，不能代表真实的辨谣能力。</p><p><b>小提示</b> 看到“转发就有奖”、旧视频换新标题、被裁掉的照片和“明天一定有”的说法时，先停一下。</p>`
+panel.showModal()
+}
+function handle(ev){
+const b=ev.target.closest('[data-do]');if(!b)return
+const a=b.dataset.do;tone()
+if(a==='sound'){sound=!sound;home()}else if(a==='help')help();else if(a==='close')panel.close();else if(a==='back'||a==='restart'){game={i:0,score:0,points:[],reach:0,logs:[],lastGain:null,lastChoice:'',route:null,route2:null,impact:0,peakRound:0,corrections:0};home()}else if(a==='start'){game={i:0,score:0,points:[],reach:0,logs:[],lastGain:null,lastChoice:'',route:null,route2:null,impact:0,peakRound:0,corrections:0};play()}else if(a==='clue')showClue(+b.dataset.clue);else if(a==='choice')showChoice(+b.dataset.choice);else if(a==='continue'){panel.close();if(game.i===4)report();else{game.i++;play()}}else if(a==='video'){b.classList.add('active');tone(430)}else if(a==='share')share();else if(a==='copy-share')copyShare()}
+document.addEventListener('click',handle)
+document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='spreadRange')updateSpread()})
+function shareText(){return '我在《谣言模拟器》里走了'+route().name+'，拿到 '+game.score+'/60 分。你能守住真相吗？'}
+function posterData(){
+const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1200
+const c=canvas.getContext('2d'),r=route(),ending=endingData()
+c.fillStyle=game.route==='source'?'#d9f7e8':game.route==='spread'?'#ffd9d0':'#fff1ac';c.fillRect(0,0,900,1200)
+c.fillStyle='#142746';c.fillRect(44,44,812,1110)
+c.fillStyle='#ffdc48';c.font='900 34px "Microsoft YaHei","Noto Sans SC",sans-serif';c.fillText('津门鉴真社 · 挑战卡',82,118)
+c.fillStyle='#fffdf1';c.font='900 54px "Microsoft YaHei","Noto Sans SC",sans-serif';c.fillText('谣言模拟器',82,215)
+c.font='700 28px "Microsoft YaHei","Noto Sans SC",sans-serif';c.fillText('你能守住真相吗？',84,270)
+c.fillStyle=game.route==='source'?'#62d5aa':game.route==='spread'?'#ff756d':'#ffd45d';c.beginPath();c.roundRect(82,330,736,190,22);c.fill()
+c.fillStyle='#142746';c.font='900 32px "Microsoft YaHei","Noto Sans SC",sans-serif';c.fillText(ending.tag,118,395);c.font='900 46px "Microsoft YaHei","Noto Sans SC",sans-serif';c.fillText(game.score+'/60 分',118,470)
+c.font='700 26px "Microsoft YaHei","Noto Sans SC",sans-serif';c.fillText(r.name+' → '+({context:'条件线',pause:'等待线',noise:'误传线'}[game.route2]||''),118,515)
+c.fillStyle='#fffdf1';c.font='700 25px "Microsoft YaHei","Noto Sans SC",sans-serif';c.fillText('最大触达 '+(10**Math.max(1,game.peakRound)).toLocaleString('zh-CN')+' 人',82,650);c.fillText('最终纠正 '+(game.corrections?Math.min(10**Math.max(1,game.peakRound),10**Math.min(Math.max(1,game.peakRound),game.corrections)):0).toLocaleString('zh-CN')+' 人',82,710)
+c.font='600 23px "Microsoft YaHei","Noto Sans SC",sans-serif';c.fillText('查来源 · 看时间 · 保留条件',82,820);c.fillText('情节纯属虚构 · AI 技术辅助生成',82,1080)
+c.fillStyle='#ffdc48';c.font='800 24px "Microsoft YaHei","Noto Sans SC",sans-serif';c.fillText('邀请朋友一起挑战',82,1000)
+return canvas.toDataURL('image/png')
+}
+function share(){
+const data=posterData(),text=shareText()
+panel.innerHTML=`<div class="dialogTop"><h2>${icon('send')}我的挑战海报</h2><button data-do="close">${icon('close')}</button></div><img class="poster-preview" src="${data}" alt="谣言模拟器挑战海报"><p class="poster-note">海报可以保存到手机，再发到群聊或朋友圈。</p><div class="poster-actions"><a class="action hot" download="谣言模拟器-挑战卡.png" href="${data}">${icon('download')}下载海报</a><button class="action" data-do="copy-share">${icon('book')}复制挑战文案</button></div>`
+panel.showModal();panel.dataset.shareText=text
+}
+async function copyShare(){
+const text=panel.dataset.shareText||shareText()
+try{await navigator.clipboard.writeText(text)}catch(e){}
+panel.innerHTML=`<div class="dialogTop"><h2>${icon('check')}挑战文案已复制</h2><button data-do="close">${icon('close')}</button></div><p>把这句话和刚才的海报一起发给朋友。</p><div class="record"><p>${text}</p></div>`;panel.showModal()
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.open)panel.close()})
+
+</script></body></html>
