@@ -186,6 +186,7 @@ input[type=range]{accent-color:#ffd542;width:100%;margin:9px 0 2px;cursor:pointe
 .channel{padding:14px 12px}.avatar{width:37px;height:37px}.msg{gap:8px}.bubble{padding:9px 11px;font-size:16px}
 .investigate{padding:12px 12px 14px}.clues button{font-size:14px}.incoming{font-size:13px}.choice{font-size:15px;padding:10px}.result,.report{padding:16px}.result h2{font-size:23px}.video>svg{max-height:120px}
 }
+.evidence-art{height:100%;width:100%;stroke-linecap:round;stroke-linejoin:round}
 .poster-preview{display:block;width:min(100%,330px);margin:0 auto;border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px var(--ink)}.poster-note{font-size:13px;text-align:center;line-height:1.5}.poster-actions{display:grid;gap:8px}.poster-actions .action{margin-top:0;text-decoration:none}
 @media(max-width:360px){.channel{padding:10px 8px}.bubble{font-size:15px}.clues button{font-size:13px}.choice{font-size:14px}.head{font-size:14px}.label small{font-size:11px}.msg .avatar{width:30px}}
 </style>
@@ -465,11 +466,24 @@ function avatar(type=0,small=false){
 const fills=['#ff8d65','#55cdea','#ffce49','#98d9a8']
 return svg('0 0 80 80',`<circle cx="40" cy="40" r="37" fill="#fff9dd" stroke-width="4"/><path fill="${fills[type%4]}" d="M7 48Q9 12 40 9Q71 13 73 48v17H7Z" stroke-width="3"/><circle cx="30" cy="39" r="4" fill="#142746" stroke="none"/><circle cx="51" cy="39" r="4" fill="#142746" stroke="none"/><path d="M29 53q11 10 22 0" stroke-width="3"/>`,'avatar')
 }
+function videoStill(){
+return svg('0 0 640 300',`<defs><linearGradient id="stillSky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#78d6ed"/><stop offset="1" stop-color="#d8f4ef"/></linearGradient><linearGradient id="stillWater" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#4bbbd9"/><stop offset=".5" stop-color="#8be0e6"/><stop offset="1" stop-color="#43afd2"/></linearGradient></defs>
+<rect width="640" height="300" fill="url(#stillSky)" stroke="none"/><circle cx="500" cy="58" r="30" fill="#fff5b0" stroke="none"/>
+<path d="M0 145Q55 116 112 143T226 137T340 143T454 136T640 142V191H0Z" fill="#fff7dd" stroke="none"/>
+<g fill="#82b9ca" stroke="#285275" stroke-width="3"><path d="M18 178v-59h35v59M66 178v-83h43v83M120 178v-48h33v48M165 178v-67h44v67M218 178v-42h38v42M270 178v-75h50v75M332 178v-49h34v49M380 178v-88h50v88M444 178v-54h37v54M492 178v-72h42v72M548 178v-43h34v43M592 178v-64h34v64"/></g>
+<path d="M0 181H640V211H0Z" fill="#dc604f"/><path d="M0 211H640" stroke="#ffcf70" stroke-width="10"/><path d="M0 219H640" stroke="#142746" stroke-width="4"/>
+<g fill="#ef6b55" stroke="#142746" stroke-width="4"><path d="M42 211v42h14v-42M584 211v42h14v-42"/><path d="M122 211v33q0 42 42 42t42-42v-33M314 211v33q0 42 42 42t42-42v-33M506 211v33q0 42 42 42t42-42v-33"/></g>
+<g fill="#e94741" stroke="#142746" stroke-width="3"><path d="M110 102v35M178 102v35M246 102v35M314 102v35M382 102v35M450 102v35"/><path d="M98 128q12-13 24 0v18q-12 12-24 0Z"/><path d="M166 128q12-13 24 0v18q-12 12-24 0Z"/><path d="M234 128q12-13 24 0v18q-12 12-24 0Z"/><path d="M302 128q12-13 24 0v18q-12 12-24 0Z"/><path d="M370 128q12-13 24 0v18q-12 12-24 0Z"/><path d="M438 128q12-13 24 0v18q-12 12-24 0Z"/></g>
+<path d="M80 92Q280 59 480 92" stroke="#142746" stroke-width="5"/>
+<g transform="rotate(-4 318 105)"><rect x="220" y="82" width="196" height="46" rx="5" fill="#ffd45e" stroke="#142746" stroke-width="5"/><text x="318" y="112" text-anchor="middle" font-size="22" font-weight="900" fill="#142746" stroke="none" font-family="Microsoft YaHei, sans-serif">北湾迎春灯会</text></g>
+<path d="M0 269q60-16 120 0t120 0t120 0t120 0t160 0V300H0Z" fill="url(#stillWater)" stroke="none"/><path d="M32 282h92m36 0h74m42 0h128m28 0h98" stroke="#d5fbfa" stroke-width="5"/>
+<path d="M530 48l8 18 19 2-14 12 4 19-17-10-17 10 4-19-14-12 19-2Z" fill="#fff4a0" stroke="#fff" stroke-width="2"/>`,'evidence-art')
+}
 function evidenceVisual(c,j){
 const cl=c.clues[j],kind=cl[0]
 if(kind==='reply')return `<div class="evidence evidence-chat"><div class="evidence-bar"><span class="online-dot"></span>群聊原消息</div><div class="evidence-bubble"><b>${c.who}</b><br>${c.msg.slice(0,34)}…</div><div class="evidence-bubble reply-bubble"><b>二姨 · 16:12</b><br>我也是从别人那里看到的，还没找到最早发布者。</div><span class="evidence-stamp">来源未核实</span></div>`
 if(kind==='search')return `<div class="evidence evidence-official"><div class="official-top"><span class="seal">津</span><span><b>小满夜市筹备组</b><small>官方公告 · 今日 15:40</small></span><span class="verified">✓ 已认证</span></div><div class="official-line"></div><h3>活动信息核验说明</h3><p>请以本账号发布的活动安排为准。网传截图缺少原始出处，转发前请先核对活动时间、地点和奖品条件。</p><div class="official-sign">主办方信息 · 可追溯</div></div>`
-if(kind==='play')return `<div class="evidence evidence-video"><div class="video-frame"><div class="frame-sky"></div><div class="frame-bridge"><i></i><i></i><i></i><i></i></div><div class="frame-lamp">北湾迎春灯会</div><div class="frame-spark">✦</div></div><span class="frame-time">00:03.2</span><span class="frame-label">暂停画面 · 放大招牌和桥上灯笼</span></div>`
+if(kind==='play')return `<div class="evidence evidence-video"><div class="video-frame">${videoStill()}</div><span class="frame-time">00:03.2</span><span class="frame-label">暂停画面 · 桥体、灯笼和招牌</span></div>`
 if(kind==='book')return `<div class="evidence evidence-doc"><div class="doc-head"><span>志愿者群 · 置顶公告</span><small>17:15</small></div><p>今日 18:00 到 <mark>蓝棚签到</mark>。游客入口不变，仍从 <mark>老钟楼</mark> 进入。</p><div class="doc-note">注意适用对象：志愿者 ≠ 游客</div></div>`
 return `<div class="evidence evidence-photo"><div class="photo-sign">白天旧书市集</div><div class="photo-arrow">→ 小满夜市</div><span class="frame-label">完整原图 · 今日 18:16</span></div>`
 }
